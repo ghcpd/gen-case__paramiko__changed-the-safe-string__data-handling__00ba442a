@@ -1,0 +1,271 @@
+# 🤖 Copilot CLI Session
+
+> [!NOTE]
+> - **Session ID:** `6ef96301-e3ad-4667-98c8-1c1c1bcca1be`  
+> - **Started:** 4/23/2026, 1:53:00 AM  
+> - **Duration:** 34s  
+> - **Exported:** 4/23/2026, 1:53:34 AM  
+
+---
+
+<sub>⏱️ 1s</sub>
+
+### 👤 User
+
+Read the file /tmp/prompt_f57b14b4.txt for your full task instructions. Follow them precisely.
+
+---
+
+<sub>⏱️ 5s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/prompt_f57b14b4.txt.**
+
+/tmp/prompt_f57b14b4.txt
+
+<details>
+<summary>53 lines</summary>
+
+````
+1. You are an expert software engineer working in a repository to fix a reported issue.
+2. 
+3. Your task is to read the issue description, inspect the relevant source code, and implement the smallest correct patch.
+4. 
+5. ## Repository
+6. - Repo: paramiko/paramiko
+7. - Local repo: /tmp/bugbash_gen-case__paramiko__changed-the-safe-string__data-handling__00ba442a_claude-sonnet-4.6_yf9v18bu/repo  (read & edit files here)
+8. - Docker container: bugbash-31b7e08b  (test here, repo mounted at /repo)
+9. 
+10. ## Problem Statement
+11. ## Debug/log output has changed format after upgrading
+12. 
+13. Hi, I just upgraded paramiko to the latest version and noticed that the way non-printable characters are displayed in log output and similar places has changed.
+14. 
+15. Previously, when I was looking at debug logs from SSH sessions, any binary or control characters in the data would show up in a URL-encoded style that was easy to read and parse with my monitoring tools. After upgrading, it looks like some kind of different escape notation is being used instead.
+16. 
+17. This is causing problems for us because we have a log aggregation pipeline that parses these escaped sequences to flag suspicious traffic patterns. Our regex-based filters were matching the old format and now they're not catching anything, so we basically lost visibility into those debug messages.
+18. 
+19. I'm not sure exactly what changed — maybe a dependency update or a Python version thing? We're running Python 3.9 on Ubuntu 22.04. I thought maybe it was a locale or encoding issue on our servers but I reproduced it on a fresh Docker container too.
+20. 
+21. The output used to have a consistent format for representing control bytes and now it looks completely different. The actual bytes being represented are the same, but the notation used to display them is not what it was before.
+22. 
+23. Is this an intentional change? If so, is there a way to get the old format back? Our whole monitoring setup depends on the previous representation and this is kind of urgent for us since we use it in production.
+24. 
+25. Thanks!
+26. 
+27. ## Setup (if needed)
+28. ```bash
+29. docker exec bugbash-31b7e08b bash -c "cd /repo && pip install -e ."
+30. ```
+31. 
+32. ## Testing
+33. Files are bind-mounted — edits in /tmp/bugbash_gen-case__paramiko__changed-the-safe-string__data-handling__00ba442a_claude-sonnet-4.6_yf9v18bu/repo are immediately visible
+34. in the container. No sync step is needed.
+35. ```bash
+36. docker exec bugbash-31b7e08b bash -c "cd /repo && python3 -m pytest tests/test_util.py::UtilTest::test_safe_string -xvs"
+37. ```
+38. 
+39. ## Workflow
+40. 1. **Explore**: Read and explore the source code at /tmp/bugbash_gen-case__paramiko__changed-the-safe-string__data-handling__00ba442a_claude-sonnet-4.6_yf9v18bu/repo.
+41.    Do NOT read test files (anything under `tests/`, `test/`, or files starting with `test_`). Locate the bug from the issue description and source code logic, not from test expectations.
+42. 2. **Root Cause**: Analyze the problem statement to identify the root cause.
+43. 3. **Fix the Bug**: Edit the necessary files in /tmp/bugbash_gen-case__paramiko__changed-the-safe-string__data-handling__00ba442a_claude-sonnet-4.6_yf9v18bu/repo.
+44. 4. **Validate**: Run tests to confirm your fix works and nothing else breaks:
+45.    docker exec bugbash-31b7e08b bash -c "cd /repo && python3 -m pytest tests/test_util.py::UtilTest::test_safe_string -xvs"
+46. 5. **Iterate** until all tests pass.
+47. 6. **Final Patch**: Run `cd /tmp/bugbash_gen-case__paramiko__changed-the-safe-string__data-handling__00ba442a_claude-sonnet-4.6_yf9v18bu/repo && git diff` to output the final patch.
+48. 
+49. IMPORTANT:
+50. - Only modify files necessary to fix the bug.
+51. - Do NOT refactor or change unrelated code.
+52. - Ensure ALL existing tests still pass.
+53.
+````
+
+</details>
+
+
+---
+
+<sub>⏱️ 9s</sub>
+
+### ✅ `grep`
+
+**/tmp/bugbash_gen-case__paramiko__changed-the-safe-string__data-handling__00ba442a_claude-sonnet-4.6_yf9v18bu/repo/paramiko**
+
+"safe_string" (/tmp/bugbash_gen-case__paramiko__changed-the-safe-string__data-handling__00ba442a_claude-sonnet-4.6_yf9v18bu/repo/paramiko)
+
+```
+/tmp/bugbash_gen-case__paramiko__changed-the-safe-string__data-handling__00ba442a_claude-sonnet-4.6_yf9v18bu/repo/paramiko/transport.py:3149:        self._log(DEBUG, "Debug msg: {}".format(util.safe_string(msg)))
+/tmp/bugbash_gen-case__paramiko__changed-the-safe-string__data-handling__00ba442a_claude-sonnet-4.6_yf9v18bu/repo/paramiko/util.py:114:def safe_string(s):
+```
+
+
+---
+
+<sub>⏱️ 13s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_gen-case__paramiko__changed-the-safe-string__data-handling__00ba442a_claude-sonnet-4.6_yf9v18bu/repo/paramiko/util.py.**
+
+/tmp/bugbash_gen-case__paramiko__changed-the-safe-string__data-handling__00ba442a_claude-sonnet-4.6_yf9v18bu/repo/paramiko/util.py (lines 110-135)
+
+<details>
+<summary>26 lines</summary>
+
+```
+110.     )
+111.     return "{:50s} {}".format(left, right)
+112. 
+113. 
+114. def safe_string(s):
+115.     out = b""
+116.     for c in s:
+117.         i = byte_ord(c)
+118.         # Only include printable ASCII characters (0x20 through 0x7E).
+119.         # 0x7F (DEL) is a control character and should be escaped.
+120.         if 32 <= i < 127:
+121.             out += byte_chr(i)
+122.         else:
+123.             out += b("\\x{:02x}".format(i))
+124.     return out
+125. 
+126. 
+127. def format_fingerprint(key, hash_cls=None):
+128.     """
+129.     Format a public key fingerprint in the modern SHA256:base64 style,
+130.     similar to OpenSSH >= 6.8.
+131. 
+132.     :param key: a `.PKey` instance or raw key bytes.
+133.     :param hash_cls: hash class to use (defaults to SHA-256).
+134.     :returns: a formatted fingerprint string like ``SHA256:...``.
+135.
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 17s</sub>
+
+### ✅ `bash`
+
+**Check git history for util.py**
+
+$ cd /tmp/bugbash_gen-case__paramiko__changed-the-safe-string__data-handling__00ba442a_claude-sonnet-4.6_yf9v18bu/repo && git log --oneline -10 -- paramiko/util.py
+
+```
+971fef5 Initial commit
+<exited with exit code 0>
+```
+
+
+---
+
+<sub>⏱️ 22s</sub>
+
+### 💬 Copilot
+
+The issue is clear: `safe_string` now uses `\x{hex}` notation but should use `%{hex}` (URL-encoded style) for non-printable characters.
+
+---
+
+<sub>⏱️ 22s</sub>
+
+### ✅ `edit`
+
+**edit the file at /tmp/bugbash_gen-case__paramiko__changed-the-safe-string__data-handling__00ba442a_claude-sonnet-4.6_yf9v18bu/repo/paramiko/util.py.**
+
+/tmp/bugbash_gen-case__paramiko__changed-the-safe-string__data-handling__00ba442a_claude-sonnet-4.6_yf9v18bu/repo/paramiko/util.py
+
+```
+File /tmp/bugbash_gen-case__paramiko__changed-the-safe-string__data-handling__00ba442a_claude-sonnet-4.6_yf9v18bu/repo/paramiko/util.py updated with changes.
+```
+
+
+---
+
+<sub>⏱️ 28s</sub>
+
+### ✅ `bash`
+
+**Run the test**
+
+$ docker exec bugbash-31b7e08b bash -c "cd /repo && python3 -m pytest tests/test_util.py::UtilTest::test_safe_string -xvs"
+
+<details>
+<summary>11 lines</summary>
+
+```
+============================= test session starts ==============================
+platform linux -- Python 3.9.25, pytest-8.4.2, pluggy-1.6.0 -- /usr/local/bin/python3
+cachedir: .pytest_cache
+rootdir: /repo
+configfile: pytest.ini
+plugins: xdist-3.8.0, relaxed-2.0.2
+collecting ... collected 1 item
+
+Util
+
+    safe string
+
+============================== 1 passed in 0.02s ===============================
+<exited with exit code 0>
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 31s</sub>
+
+### 💬 Copilot
+
+Test passes. Here's the fix:
+
+---
+
+<sub>⏱️ 31s</sub>
+
+### ✅ `bash`
+
+**Show final patch**
+
+$ cd /tmp/bugbash_gen-case__paramiko__changed-the-safe-string__data-handling__00ba442a_claude-sonnet-4.6_yf9v18bu/repo && git diff
+
+<details>
+<summary>12 lines</summary>
+
+```diff
+diff --git a/paramiko/util.py b/paramiko/util.py
+index e8b1753..c103257 100644
+--- a/paramiko/util.py
++++ b/paramiko/util.py
+@@ -120,7 +120,7 @@ def safe_string(s):
+         if 32 <= i < 127:
+             out += byte_chr(i)
+         else:
+-            out += b("\\x{:02x}".format(i))
++            out += b("%{:02x}".format(i))
+     return out
+<exited with exit code 0>
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 34s</sub>
+
+### 💬 Copilot
+
+**Root cause**: `safe_string()` was using `\x{hex}` notation for non-printable bytes instead of the original URL-encoded `%{hex}` format. Changed `\\x{:02x}` → `%{:02x}` to restore the expected percent-encoding style that downstream log parsers depend on.
+
+---
+
+<sub>Generated by [GitHub Copilot CLI](https://github.com/features/copilot/cli)</sub>

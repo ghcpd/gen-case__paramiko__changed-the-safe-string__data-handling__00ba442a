@@ -1,0 +1,52 @@
+You are an expert software engineer working in a repository to fix a reported issue.
+
+Your task is to read the issue description, inspect the relevant source code, and implement the smallest correct patch.
+
+## Repository
+- Repo: paramiko/paramiko
+- Local repo: /tmp/bugbash_gen-case__paramiko__changed-the-safe-string__data-handling__00ba442a_claude-sonnet-4.6_yf9v18bu/repo  (read & edit files here)
+- Docker container: bugbash-31b7e08b  (test here, repo mounted at /repo)
+
+## Problem Statement
+## Debug/log output has changed format after upgrading
+
+Hi, I just upgraded paramiko to the latest version and noticed that the way non-printable characters are displayed in log output and similar places has changed.
+
+Previously, when I was looking at debug logs from SSH sessions, any binary or control characters in the data would show up in a URL-encoded style that was easy to read and parse with my monitoring tools. After upgrading, it looks like some kind of different escape notation is being used instead.
+
+This is causing problems for us because we have a log aggregation pipeline that parses these escaped sequences to flag suspicious traffic patterns. Our regex-based filters were matching the old format and now they're not catching anything, so we basically lost visibility into those debug messages.
+
+I'm not sure exactly what changed — maybe a dependency update or a Python version thing? We're running Python 3.9 on Ubuntu 22.04. I thought maybe it was a locale or encoding issue on our servers but I reproduced it on a fresh Docker container too.
+
+The output used to have a consistent format for representing control bytes and now it looks completely different. The actual bytes being represented are the same, but the notation used to display them is not what it was before.
+
+Is this an intentional change? If so, is there a way to get the old format back? Our whole monitoring setup depends on the previous representation and this is kind of urgent for us since we use it in production.
+
+Thanks!
+
+## Setup (if needed)
+```bash
+docker exec bugbash-31b7e08b bash -c "cd /repo && pip install -e ."
+```
+
+## Testing
+Files are bind-mounted — edits in /tmp/bugbash_gen-case__paramiko__changed-the-safe-string__data-handling__00ba442a_claude-sonnet-4.6_yf9v18bu/repo are immediately visible
+in the container. No sync step is needed.
+```bash
+docker exec bugbash-31b7e08b bash -c "cd /repo && python3 -m pytest tests/test_util.py::UtilTest::test_safe_string -xvs"
+```
+
+## Workflow
+1. **Explore**: Read and explore the source code at /tmp/bugbash_gen-case__paramiko__changed-the-safe-string__data-handling__00ba442a_claude-sonnet-4.6_yf9v18bu/repo.
+   Do NOT read test files (anything under `tests/`, `test/`, or files starting with `test_`). Locate the bug from the issue description and source code logic, not from test expectations.
+2. **Root Cause**: Analyze the problem statement to identify the root cause.
+3. **Fix the Bug**: Edit the necessary files in /tmp/bugbash_gen-case__paramiko__changed-the-safe-string__data-handling__00ba442a_claude-sonnet-4.6_yf9v18bu/repo.
+4. **Validate**: Run tests to confirm your fix works and nothing else breaks:
+   docker exec bugbash-31b7e08b bash -c "cd /repo && python3 -m pytest tests/test_util.py::UtilTest::test_safe_string -xvs"
+5. **Iterate** until all tests pass.
+6. **Final Patch**: Run `cd /tmp/bugbash_gen-case__paramiko__changed-the-safe-string__data-handling__00ba442a_claude-sonnet-4.6_yf9v18bu/repo && git diff` to output the final patch.
+
+IMPORTANT:
+- Only modify files necessary to fix the bug.
+- Do NOT refactor or change unrelated code.
+- Ensure ALL existing tests still pass.
