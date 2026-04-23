@@ -1,0 +1,552 @@
+# 🤖 Copilot CLI Session
+
+> [!NOTE]
+> - **Session ID:** `f75604c9-768b-49a1-b01d-a2f6f70e7cb8`  
+> - **Started:** 4/23/2026, 1:52:59 AM  
+> - **Duration:** 38s  
+> - **Exported:** 4/23/2026, 1:53:38 AM  
+
+---
+
+<sub>⏱️ 1s</sub>
+
+### 👤 User
+
+Read the file /tmp/prompt_04053dee.txt for your full task instructions. Follow them precisely.
+
+---
+
+<sub>⏱️ 7s</sub>
+
+### 💬 Copilot
+
+I’m pulling in the task instructions first, then I’ll inspect the relevant code and run the existing test target inside the project container.
+
+---
+
+<sub>⏱️ 7s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/prompt_04053dee.txt.**
+
+/tmp/prompt_04053dee.txt
+
+<details>
+<summary>53 lines</summary>
+
+````
+1. You are an expert software engineer working in a repository to fix a reported issue.
+2. 
+3. Your task is to read the issue description, inspect the relevant source code, and implement the smallest correct patch.
+4. 
+5. ## Repository
+6. - Repo: paramiko/paramiko
+7. - Local repo: /tmp/bugbash_gen-case__paramiko__changed-the-safe-string__data-handling__00ba442a_gpt-5.4_rvkyt333/repo  (read & edit files here)
+8. - Docker container: bugbash-1f3fef53  (test here, repo mounted at /repo)
+9. 
+10. ## Problem Statement
+11. ## Debug/log output has changed format after upgrading
+12. 
+13. Hi, I just upgraded paramiko to the latest version and noticed that the way non-printable characters are displayed in log output and similar places has changed.
+14. 
+15. Previously, when I was looking at debug logs from SSH sessions, any binary or control characters in the data would show up in a URL-encoded style that was easy to read and parse with my monitoring tools. After upgrading, it looks like some kind of different escape notation is being used instead.
+16. 
+17. This is causing problems for us because we have a log aggregation pipeline that parses these escaped sequences to flag suspicious traffic patterns. Our regex-based filters were matching the old format and now they're not catching anything, so we basically lost visibility into those debug messages.
+18. 
+19. I'm not sure exactly what changed — maybe a dependency update or a Python version thing? We're running Python 3.9 on Ubuntu 22.04. I thought maybe it was a locale or encoding issue on our servers but I reproduced it on a fresh Docker container too.
+20. 
+21. The output used to have a consistent format for representing control bytes and now it looks completely different. The actual bytes being represented are the same, but the notation used to display them is not what it was before.
+22. 
+23. Is this an intentional change? If so, is there a way to get the old format back? Our whole monitoring setup depends on the previous representation and this is kind of urgent for us since we use it in production.
+24. 
+25. Thanks!
+26. 
+27. ## Setup (if needed)
+28. ```bash
+29. docker exec bugbash-1f3fef53 bash -c "cd /repo && pip install -e ."
+30. ```
+31. 
+32. ## Testing
+33. Files are bind-mounted — edits in /tmp/bugbash_gen-case__paramiko__changed-the-safe-string__data-handling__00ba442a_gpt-5.4_rvkyt333/repo are immediately visible
+34. in the container. No sync step is needed.
+35. ```bash
+36. docker exec bugbash-1f3fef53 bash -c "cd /repo && python3 -m pytest tests/test_util.py::UtilTest::test_safe_string -xvs"
+37. ```
+38. 
+39. ## Workflow
+40. 1. **Explore**: Read and explore the source code at /tmp/bugbash_gen-case__paramiko__changed-the-safe-string__data-handling__00ba442a_gpt-5.4_rvkyt333/repo.
+41.    Do NOT read test files (anything under `tests/`, `test/`, or files starting with `test_`). Locate the bug from the issue description and source code logic, not from test expectations.
+42. 2. **Root Cause**: Analyze the problem statement to identify the root cause.
+43. 3. **Fix the Bug**: Edit the necessary files in /tmp/bugbash_gen-case__paramiko__changed-the-safe-string__data-handling__00ba442a_gpt-5.4_rvkyt333/repo.
+44. 4. **Validate**: Run tests to confirm your fix works and nothing else breaks:
+45.    docker exec bugbash-1f3fef53 bash -c "cd /repo && python3 -m pytest tests/test_util.py::UtilTest::test_safe_string -xvs"
+46. 5. **Iterate** until all tests pass.
+47. 6. **Final Patch**: Run `cd /tmp/bugbash_gen-case__paramiko__changed-the-safe-string__data-handling__00ba442a_gpt-5.4_rvkyt333/repo && git diff` to output the final patch.
+48. 
+49. IMPORTANT:
+50. - Only modify files necessary to fix the bug.
+51. - Do NOT refactor or change unrelated code.
+52. - Ensure ALL existing tests still pass.
+53.
+````
+
+</details>
+
+
+---
+
+<sub>⏱️ 7s</sub>
+
+### ✅ `bash`
+
+**Show deps image env**
+
+$ cd /tmp/bugbash_gen-case__paramiko__changed-the-safe-string__data-handling__00ba442a_gpt-5.4_rvkyt333/repo && echo "$DEPS_IMAGE"
+
+```
+
+<exited with exit code 0>
+```
+
+
+---
+
+<sub>⏱️ 12s</sub>
+
+### 💬 Copilot
+
+I found the issue description: this is specifically about `safe_string` changing its escaping format. Next I’m locating the implementation and related call sites, then I’ll patch it and validate against the existing test.
+
+---
+
+<sub>⏱️ 12s</sub>
+
+### ✅ `rg`
+
+**/tmp/bugbash_gen-case__paramiko__changed-the-safe-string__data-handling__00ba442a_gpt-5.4_rvkyt333/repo/paramiko**
+
+<details>
+<summary>Arguments</summary>
+
+```json
+{
+  "pattern": "safe_string|non-printable|quote|escape",
+  "path": "/tmp/bugbash_gen-case__paramiko__changed-the-safe-string__data-handling__00ba442a_gpt-5.4_rvkyt333/repo/paramiko",
+  "output_mode": "content",
+  "glob": "**/*.py",
+  "-n": true,
+  "head_limit": 200
+}
+```
+
+</details>
+
+```
+/tmp/bugbash_gen-case__paramiko__changed-the-safe-string__data-handling__00ba442a_gpt-5.4_rvkyt333/repo/paramiko/transport.py:3149:        self._log(DEBUG, "Debug msg: {}".format(util.safe_string(msg)))
+/tmp/bugbash_gen-case__paramiko__changed-the-safe-string__data-handling__00ba442a_gpt-5.4_rvkyt333/repo/paramiko/util.py:114:def safe_string(s):
+/tmp/bugbash_gen-case__paramiko__changed-the-safe-string__data-handling__00ba442a_gpt-5.4_rvkyt333/repo/paramiko/util.py:119:        # 0x7F (DEL) is a control character and should be escaped.
+/tmp/bugbash_gen-case__paramiko__changed-the-safe-string__data-handling__00ba442a_gpt-5.4_rvkyt333/repo/paramiko/sftp_client.py:179:            # escape '%' in msg (they could come from file or directory names)
+/tmp/bugbash_gen-case__paramiko__changed-the-safe-string__data-handling__00ba442a_gpt-5.4_rvkyt333/repo/paramiko/sftp_si.py:136:            relative paths to escape restricted folders, if you're doing a
+```
+
+
+---
+
+<sub>⏱️ 15s</sub>
+
+### ✅ `bash`
+
+**Run baseline safe_string test**
+
+$ cd /tmp/bugbash_gen-case__paramiko__changed-the-safe-string__data-handling__00ba442a_gpt-5.4_rvkyt333/repo && docker exec bugbash-1f3fef53 bash -lc 'cd /repo && python3 -m pytest tests/test_util.py::UtilTest::test_safe_string -xvs'
+
+<details>
+<summary>39 lines</summary>
+
+```
+============================= test session starts ==============================
+platform linux -- Python 3.9.25, pytest-8.4.2, pluggy-1.6.0 -- /usr/local/bin/python3
+cachedir: .pytest_cache
+rootdir: /repo
+configfile: pytest.ini
+plugins: xdist-3.8.0, relaxed-2.0.2
+collecting ... collected 1 item
+
+Util
+
+    safe string
+
+=================================== FAILURES ===================================
+__________________________ UtilTest.test_safe_string ___________________________
+
+self = <tests.test_util.UtilTest testMethod=test_safe_string>
+
+    def test_safe_string(self):
+        vanilla = b"vanilla"
+        has_bytes = b"has \7\3 bytes"
+        safe_vanilla = safe_string(vanilla)
+        safe_has_bytes = safe_string(has_bytes)
+        expected_bytes = b"has %07%03 bytes"
+        err = "{!r} != {!r}"
+        msg = err.format(safe_vanilla, vanilla)
+        assert safe_vanilla == vanilla, msg
+        msg = err.format(safe_has_bytes, expected_bytes)
+>       assert safe_has_bytes == expected_bytes, msg
+E       AssertionError: b'has \\x07\\x03 bytes' != b'has %07%03 bytes'
+E       assert b'has \\x07\\x03 bytes' == b'has %07%03 bytes'
+E         
+E         At index 4 diff: b'\\' != b'%'
+E         
+E         Full diff:
+E         - (b'has %07%03 bytes')
+E         ?        ^  ^
+E         + (b'has \\x07\\x03 bytes')
+E         ?        ^^^  ^^^
+
+tests/test_util.py:141: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_util.py::UtilTest::test_safe_string - AssertionError: b'has...
+!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!
+============================== 1 failed in 0.05s ===============================
+<exited with exit code 1>
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 18s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_gen-case__paramiko__changed-the-safe-string__data-handling__00ba442a_gpt-5.4_rvkyt333/repo/paramiko/util.py.**
+
+/tmp/bugbash_gen-case__paramiko__changed-the-safe-string__data-handling__00ba442a_gpt-5.4_rvkyt333/repo/paramiko/util.py (lines 90-140)
+
+<details>
+<summary>51 lines</summary>
+
+```
+90.         if (n == -1) and (byte_ord(s[0]) < 0x80):
+91.             s = max_byte + s
+92.     return s
+93. 
+94. 
+95. def format_binary(data, prefix=""):
+96.     x = 0
+97.     out = []
+98.     while len(data) > x + 16:
+99.         out.append(format_binary_line(data[x : x + 16]))
+100.         x += 16
+101.     if x < len(data):
+102.         out.append(format_binary_line(data[x:]))
+103.     return [prefix + line for line in out]
+104. 
+105. 
+106. def format_binary_line(data):
+107.     left = " ".join(["{:02X}".format(byte_ord(c)) for c in data])
+108.     right = "".join(
+109.         [".{:c}..".format(byte_ord(c))[(byte_ord(c) + 63) // 95] for c in data]
+110.     )
+111.     return "{:50s} {}".format(left, right)
+112. 
+113. 
+114. def safe_string(s):
+115.     out = b""
+116.     for c in s:
+117.         i = byte_ord(c)
+118.         # Only include printable ASCII characters (0x20 through 0x7E).
+119.         # 0x7F (DEL) is a control character and should be escaped.
+120.         if 32 <= i < 127:
+121.             out += byte_chr(i)
+122.         else:
+123.             out += b("\\x{:02x}".format(i))
+124.     return out
+125. 
+126. 
+127. def format_fingerprint(key, hash_cls=None):
+128.     """
+129.     Format a public key fingerprint in the modern SHA256:base64 style,
+130.     similar to OpenSSH >= 6.8.
+131. 
+132.     :param key: a `.PKey` instance or raw key bytes.
+133.     :param hash_cls: hash class to use (defaults to SHA-256).
+134.     :returns: a formatted fingerprint string like ``SHA256:...``.
+135. 
+136.     .. versionadded:: 3.5
+137.     """
+138.     if hash_cls is None:
+139.         hash_cls = sha256
+140.     if hasattr(key, "asbytes"):
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 18s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_gen-case__paramiko__changed-the-safe-string__data-handling__00ba442a_gpt-5.4_rvkyt333/repo/paramiko/transport.py.**
+
+/tmp/bugbash_gen-case__paramiko__changed-the-safe-string__data-handling__00ba442a_gpt-5.4_rvkyt333/repo/paramiko/transport.py (lines 3138-3155)
+
+<details>
+<summary>18 lines</summary>
+
+```
+3138.             chan.origin_addr = (origin_addr, origin_port)
+3139.             self._tcp_handler(
+3140.                 chan, (origin_addr, origin_port), (server_addr, server_port)
+3141.             )
+3142.         else:
+3143.             self._queue_incoming_channel(chan)
+3144. 
+3145.     def _parse_debug(self, m):
+3146.         m.get_boolean()  # always_display
+3147.         msg = m.get_string()
+3148.         m.get_string()  # language
+3149.         self._log(DEBUG, "Debug msg: {}".format(util.safe_string(msg)))
+3150. 
+3151.     def _get_subsystem_handler(self, name):
+3152.         try:
+3153.             self.lock.acquire()
+3154.             if name not in self.subsystem_table:
+3155.                 return None, [], {}
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 22s</sub>
+
+### 💬 Copilot
+
+The regression is straightforward: `safe_string` now emits Python-style `\\xNN` escapes, but the expected historical behavior is percent-encoded `%NN`. I’m changing only that formatting logic.
+
+---
+
+<sub>⏱️ 22s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_gen-case__paramiko__changed-the-safe-string__data-handling__00ba442a_gpt-5.4_rvkyt333/repo/paramiko/util.py.**
+
+/tmp/bugbash_gen-case__paramiko__changed-the-safe-string__data-handling__00ba442a_gpt-5.4_rvkyt333/repo/paramiko/util.py (lines 1-40)
+
+<details>
+<summary>40 lines</summary>
+
+```
+1. # Copyright (C) 2003-2007  Robey Pointer <robeypointer@gmail.com>
+2. #
+3. # This file is part of paramiko.
+4. #
+5. # Paramiko is free software; you can redistribute it and/or modify it under the
+6. # terms of the GNU Lesser General Public License as published by the Free
+7. # Software Foundation; either version 2.1 of the License, or (at your option)
+8. # any later version.
+9. #
+10. # Paramiko is distributed in the hope that it will be useful, but WITHOUT ANY
+11. # WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR
+12. # A PARTICULAR PURPOSE.  See the GNU Lesser General Public License for more
+13. # details.
+14. #
+15. # You should have received a copy of the GNU Lesser General Public License
+16. # along with Paramiko; if not, write to the Free Software Foundation, Inc.,
+17. # 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301 USA.
+18. 
+19. """
+20. Useful functions used by the rest of paramiko.
+21. """
+22. 
+23. 
+24. import sys
+25. import struct
+26. import traceback
+27. import threading
+28. import logging
+29. from hashlib import sha256
+30. from base64 import b64encode
+31. 
+32. from paramiko.common import (
+33.     DEBUG,
+34.     zero_byte,
+35.     xffffffff,
+36.     max_byte,
+37.     byte_ord,
+38.     byte_chr,
+39. )
+40. from paramiko.config import SSHConfig
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 22s</sub>
+
+### ✅ `rg`
+
+**/tmp/bugbash_gen-case__paramiko__changed-the-safe-string__data-handling__00ba442a_gpt-5.4_rvkyt333/repo/paramiko**
+
+<details>
+<summary>Arguments</summary>
+
+```json
+{
+  "pattern": "%02x|safe_string\\(",
+  "path": "/tmp/bugbash_gen-case__paramiko__changed-the-safe-string__data-handling__00ba442a_gpt-5.4_rvkyt333/repo/paramiko",
+  "output_mode": "content",
+  "glob": "**/*.py",
+  "-n": true,
+  "head_limit": 50
+}
+```
+
+</details>
+
+```
+/tmp/bugbash_gen-case__paramiko__changed-the-safe-string__data-handling__00ba442a_gpt-5.4_rvkyt333/repo/paramiko/transport.py:3149:        self._log(DEBUG, "Debug msg: {}".format(util.safe_string(msg)))
+/tmp/bugbash_gen-case__paramiko__changed-the-safe-string__data-handling__00ba442a_gpt-5.4_rvkyt333/repo/paramiko/util.py:114:def safe_string(s):
+```
+
+
+---
+
+<sub>⏱️ 26s</sub>
+
+### ✅ `apply_patch`
+
+<details>
+<summary>Arguments</summary>
+
+```json
+"*** Begin Patch\n*** Update File: /tmp/bugbash_gen-case__paramiko__changed-the-safe-string__data-handling__00ba442a_gpt-5.4_rvkyt333/repo/paramiko/util.py\n@@\n def safe_string(s):\n     out = b\"\"\n     for c in s:\n         i = byte_ord(c)\n         # Only include printable ASCII characters (0x20 through 0x7E).\n         # 0x7F (DEL) is a control character and should be escaped.\n         if 32 <= i < 127:\n             out += byte_chr(i)\n         else:\n-            out += b(\"\\\\x{:02x}\".format(i))\n+            out += b(\"%{:02X}\".format(i))\n     return out\n*** End Patch\n"
+```
+
+</details>
+
+```
+Modified 1 file(s): /tmp/bugbash_gen-case__paramiko__changed-the-safe-string__data-handling__00ba442a_gpt-5.4_rvkyt333/repo/paramiko/util.py
+```
+
+
+---
+
+<sub>⏱️ 32s</sub>
+
+### 💬 Copilot
+
+The patch is in. I’m running the existing util tests in-container now, then I’ll grab the final diff for the exact change set.
+
+---
+
+<sub>⏱️ 34s</sub>
+
+### ✅ `bash`
+
+**Run safe_string and util tests**
+
+$ cd /tmp/bugbash_gen-case__paramiko__changed-the-safe-string__data-handling__00ba442a_gpt-5.4_rvkyt333/repo && docker exec bugbash-1f3fef53 bash -lc 'cd /repo && python3 -m pytest tests/test_util.py::UtilTest::test_safe_string -xvs && python3 -m pytest tests/test_util.py -q'
+
+<details>
+<summary>19 lines</summary>
+
+```
+============================= test session starts ==============================
+platform linux -- Python 3.9.25, pytest-8.4.2, pluggy-1.6.0 -- /usr/local/bin/python3
+cachedir: .pytest_cache
+rootdir: /repo
+configfile: pytest.ini
+plugins: xdist-3.8.0, relaxed-2.0.2
+collecting ... collected 1 item
+
+Util
+
+    safe string
+
+============================== 1 passed in 0.01s ===============================
+
+Util
+
+    clamp value
+    generate key bytes
+    host keys
+    imports
+    safe string
+    version available in main module
+
+6 passed in 0.02s
+<exited with exit code 0>
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 33s</sub>
+
+### ✅ `bash`
+
+**Show final util diff**
+
+$ cd /tmp/bugbash_gen-case__paramiko__changed-the-safe-string__data-handling__00ba442a_gpt-5.4_rvkyt333/repo && git --no-pager diff -- paramiko/util.py
+
+<details>
+<summary>12 lines</summary>
+
+```diff
+diff --git a/paramiko/util.py b/paramiko/util.py
+index e8b1753..8c62703 100644
+--- a/paramiko/util.py
++++ b/paramiko/util.py
+@@ -120,7 +120,7 @@ def safe_string(s):
+         if 32 <= i < 127:
+             out += byte_chr(i)
+         else:
+-            out += b("\\x{:02x}".format(i))
++            out += b("%{:02X}".format(i))
+     return out
+<exited with exit code 0>
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 38s</sub>
+
+### 💬 Copilot
+
+Restored the old log/debug escaping format by changing `paramiko.util.safe_string()` back to percent-encoding non-printable bytes as `%NN` instead of Python-style `\xNN`.
+
+**Patch**
+```diff
+diff --git a/paramiko/util.py b/paramiko/util.py
+index e8b1753..8c62703 100644
+--- a/paramiko/util.py
++++ b/paramiko/util.py
+@@ -120,7 +120,7 @@ def safe_string(s):
+         if 32 \<= i \< 127:
+             out += byte_chr(i)
+         else:
+-            out += b("\\x{:02x}".format(i))
++            out += b("%{:02X}".format(i))
+     return out
+```
+
+That preserves the previous output format used by debug logging and similar code paths, so existing regex/monitoring pipelines matching `%07`, `%03`, etc. work again.
+
+---
+
+<sub>Generated by [GitHub Copilot CLI](https://github.com/features/copilot/cli)</sub>
